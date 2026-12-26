@@ -1,0 +1,58 @@
+name: Build Android APKs (zh-CN)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build Phone and Android TV APKs
+        working-directory: android-app
+        run: gradle :phone:assembleDebug :tv:assembleDebug
+      - name: Rename APK artifacts
+        run: |
+          mkdir -p release-apks
+          cp android-app/phone/build/outputs/apk/debug/phone-debug.apk release-apks/CamaraClase-Celular.apk
+          cp android-app/tv/build/outputs/apk/debug/tv-debug.apk release-apks/CamaraClase-AndroidTV.apk
+      - name: Update bundled APKs for web download
+        run: |
+          cp release-apks/CamaraClase-Celular.apk apks/CamaraClase-Celular.apk
+          cp release-apks/CamaraClase-AndroidTV.apk apks/CamaraClase-AndroidTV.apk
+          if ! git diff --quiet -- apks/; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add apks/
+            git commit -m "Update localized Chinese APKs [skip ci]"
+            git push
+          fi
+      - name: Upload CamaraClase APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: CamaraClase-APKs
+          path: release-apks/*.apk
+      - name: Publish Chinese Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view zh-v1.0.0 >/dev/null 2>&1; then
+            gh release upload zh-v1.0.0 release-apks/*.apk --clobber
+          else
+            gh release create zh-v1.0.0 release-apks/*.apk \
+              --title "EasyClass 中文版 v1.0.0" \
+              --notes-file RELEASE_NOTES.md
+          fi
