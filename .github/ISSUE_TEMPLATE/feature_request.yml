@@ -1,0 +1,11 @@
+name: Sugerencia de mejora
+description: 为课堂教学提出新功能建议
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: 希望改进什么？
+    validations:
+      required: true

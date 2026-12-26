@@ -1,0 +1,33 @@
+{
+  "name": "camara-tv-aula",
+  "version": "1.0.0",
+  "description": "将手机摄像头以 16:9 横向全屏投到电视用于教学（Android APK、Android TV、iPhone PWA 与离线模式，简体中文汉化版）。",
+  "main": "src/server.js",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/EddySempai/EasyClass.git"
+  },
+  "author": "Eduin Contreras",
+  "scripts": {
+    "start": "node src/server.js",
+    "check": "node -e \"import('node:fs').then(async fs=>{const p=await import('node:path');const c=await import('node:child_process');const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(p.join(d,e.name)):e.name.endsWith('.js')?[p.join(d,e.name)]:[]);for(const f of ['src','public','tests'].flatMap(walk))c.execFileSync(process.execPath,['--check',f],{stdio:'inherit'})})\"",
+    "test": "node --test tests/*.test.js"
+  },
+  "keywords": [
+    "camera",
+    "tv",
+    "webrtc",
+    "pwa",
+    "android",
+    "android-tv",
+    "classroom",
+    "offline-first"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "qrcode": "^1.5.4",
+    "selfsigned": "^5.5.0",
+    "ws": "^8.19.0"
+  }
+}

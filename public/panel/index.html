@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>课堂控制台 — 课堂投屏</title>
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/shared/styles.css">
+  <link rel="stylesheet" href="/panel/panel.css">
+</head>
+<body>
+  <header class="panel-header">
+    <div class="panel-brand">
+      <img src="/icons/icon.svg" alt="" width="40" height="40">
+      <div>
+        <h1>课堂投屏</h1>
+        <p>将手机摄像头以 16:9 横向全屏投到电视上，无黑边、无遮挡按钮。</p>
+      </div>
+    </div>
+
+    <div class="panel-controls">
+      <a href="/" class="btn btn-sm">首页</a>
+      <label class="inline-field" id="ip-field-wrap">
+        <span>Wi-Fi 网络（IP）：</span>
+        <select id="ip-select"></select>
+      </label>
+      <label class="inline-field">
+        <span>固定房间号：</span>
+        <input id="panel-room" type="text" value="mama" maxlength="24" autocomplete="off">
+      </label>
+      <label class="inline-field">
+        <input id="panel-easy-mode" type="checkbox" checked>
+        <span>长辈简易模式（4 个按钮）</span>
+      </label>
+    </div>
+  </header>
+
+  <main class="panel-grid">
+    <section class="panel-card downloads-card" aria-labelledby="downloads-title">
+      <div class="status-card-header">
+        <div>
+          <div class="step-badge step-download">快速安装 · Android 与 iPhone 应用</div>
+          <h2 id="downloads-title">下载应用（APK）或直接打开</h2>
+          <p class="card-desc">
+            只需在手机与 Android TV 上安装一次。若使用 iPhone，请在 Safari 中打开网页版并添加到主屏幕。
+          </p>
+        </div>
+      </div>
+
+      <div class="download-grid">
+        <article class="download-item">
+          <h3>📱 Android 手机应用</h3>
+          <p class="card-desc">内置二维码扫描器与 4 大按钮长辈简易模式。</p>
+          <a id="dl-phone-apk" href="/downloads/CamaraClase-Celular.apk" download class="btn btn-primary">
+            下载手机 APK <span id="dl-phone-size" class="apk-size"></span>
+          </a>
+        </article>
+
+        <article class="download-item">
+          <h3>📺 Android TV / Google TV 应用</h3>
+          <p class="card-desc">在电视桌面生成图标，全屏 16:9 接收手机画面。</p>
+          <a id="dl-tv-apk" href="/downloads/CamaraClase-AndroidTV.apk" download class="btn btn-primary">
+            下载电视 APK <span id="dl-tv-size" class="apk-size"></span>
+          </a>
+        </article>
+
+        <article class="download-item">
+          <h3>🍎 iPhone / Safari Web</h3>
+          <p class="card-desc">在 Safari 中点击<strong>分享 → 添加到主屏幕</strong>，即可固定图标。</p>
+          <a id="link-open-cam-direct" href="/cam?auto=1&room=mama&facil=1" class="btn">
+            打开网页相机（长辈简易模式）
+          </a>
+        </article>
+      </div>
+    </section>
+
+    <section class="panel-card" aria-labelledby="step-tv-title">
+      <div class="step-badge">第 1 步 · 电视</div>
+      <h2 id="step-tv-title">在电视上打开画面</h2>
+      <p class="card-desc">
+        若电脑通过 HDMI 连接电视，请点击下方按钮；若直接使用智能电视，请在电视浏览器中打开以下地址：
+      </p>
+
+      <div class="copy-row">
+        <code id="panel-tv-url">加载中…</code>
+        <button type="button" class="btn" id="btn-copy-tv">Copiar</button>
+      </div>
+
+      <div class="qr-frame">
+        <img id="panel-tv-qr" src="" alt="用于打开电视画面的二维码" width="180" height="180">
+      </div>
+
+      <div class="card-actions">
+        <a id="link-open-tv" href="/tv" class="btn btn-primary">在本屏打开电视画面</a>
+      </div>
+    </section>
+
+    <section class="panel-card" aria-labelledby="step-cam-title">
+      <div class="step-badge step-cam">第 2 步 · 手机（Android / iPhone）</div>
+      <h2 id="step-cam-title">用手机扫码</h2>
+      <p class="card-desc">
+        用手机相机扫描此二维码，打开链接后将自动开启相机并投屏到电视。
+      </p>
+
+      <div class="copy-row">
+        <code id="panel-cam-url">加载中…</code>
+        <button type="button" class="btn" id="btn-copy-cam">Copiar</button>
+      </div>
+
+      <div class="qr-frame">
+        <img id="panel-cam-qr" src="" alt="用于在手机打开相机的二维码" width="210" height="210">
+      </div>
+
+      <p class="cert-tip" id="panel-cert-tip">
+        首次打开安全的 <strong>HTTPS</strong> 链接时，请接受本地证书提示
+        （Android 选择<em>高级 → 继续</em>，iPhone 选择<em>显示详细信息 → 访问网站</em>）。
+        <a id="panel-cert-link" href="/cert/camara-tv-ca.crt">下载 CA 证书（可选）</a>
+      </p>
+      <p class="cloud-ok-tip" id="panel-cloud-tip" hidden>
+        <strong>已启用正式 HTTPS：</strong>在 iPhone 上用 Safari 打开此链接 → <strong>分享 → 添加到主屏幕</strong>，即可永久保留图标，无警告、不过期。
+      </p>
+    </section>
+
+    <section class="panel-card status-card" aria-labelledby="live-status-title">
+      <div class="status-card-header">
+        <div>
+          <h2 id="live-status-title">活动房间（管理）</h2>
+          <p class="card-desc">可点击打开某房间的电视或相机画面，也可关闭遗留的房间。</p>
+        </div>
+        <button type="button" class="btn" id="btn-refresh-rooms">刷新</button>
+      </div>
+      <ul id="room-status-list" class="status-list">
+        <li class="status-empty">正在查询活动房间…</li>
+      </ul>
+    </section>
+  </main>
+
+  <script type="module" src="/panel/panel.js"></script>
+</body>
+</html>

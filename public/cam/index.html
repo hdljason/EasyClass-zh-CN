@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>课堂投屏 — 教学画面传输</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <link rel="stylesheet" href="/shared/styles.css">
+  <link rel="stylesheet" href="/cam/cam.css">
+</head>
+<body>
+  <div id="app" class="cam-shell">
+    <header id="top-bar" class="top-bar">
+      <div class="brand-group">
+        <span class="live-dot" id="live-dot" aria-hidden="true"></span>
+        <div class="brand-text">
+          <h1 class="app-title">课堂投屏</h1>
+          <p class="status-line" id="status-line" role="status" aria-live="polite">正在启动相机…</p>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button type="button" id="btn-tv-info" class="pill-btn" aria-label="查看电视链接与二维码">
+          <span id="tv-badge">TV: 0</span>
+        </button>
+        <button type="button" id="btn-settings" class="pill-btn" aria-label="相机与投屏设置">
+          设置
+        </button>
+        <button type="button" id="btn-hide-ui" class="pill-btn pill-accent" aria-label="隐藏手机上的控制按钮">
+          隐藏
+        </button>
+        <button type="button" id="btn-stop-exit" class="pill-btn pill-danger" aria-label="关闭房间并释放相机">
+          退出
+        </button>
+      </div>
+    </header>
+
+    <main class="stage-area">
+      <div class="stage-frame-wrap">
+        <div id="tv-stage" class="tv-stage" aria-label="电视上显示画面的实时预览">
+          <video id="preview-video" autoplay muted playsinline></video>
+          <canvas id="freeze-canvas" hidden></canvas>
+          <canvas id="annotation-canvas"></canvas>
+
+          <div id="blank-overlay" class="blank-overlay" hidden>
+            <p>电视已暂停（黑屏）</p>
+            <button type="button" id="btn-unblank" class="btn btn-primary">恢复电视画面</button>
+          </div>
+
+          <div id="start-overlay" class="start-overlay" hidden>
+            <p id="start-message">开启相机，以 16:9 横向全屏投到电视上。</p>
+            <button type="button" id="btn-start-cam" class="btn btn-primary">开启相机并投屏</button>
+          </div>
+
+          <div class="stage-badges" id="stage-badges">
+            <span class="mini-badge">电视 16:9 画面</span>
+            <span class="mini-badge badge-frozen" id="badge-frozen" hidden>电视画面已冻结</span>
+            <span class="mini-badge badge-rot" id="badge-rot">0°</span>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <aside id="controls-dock" class="controls-dock" aria-label="教师控制区">
+      <section id="easy-grid" class="easy-grid" aria-label="长辈简易模式快捷按钮" hidden>
+        <button type="button" id="btn-easy-rotate" class="easy-btn">
+          <span class="easy-icon" aria-hidden="true">🔄</span>
+          <span class="easy-title">摆正方向</span>
+          <span class="easy-sub" id="easy-sub-rot">0°</span>
+        </button>
+        <button type="button" id="btn-easy-zoom" class="easy-btn">
+          <span class="easy-icon" aria-hidden="true">🔍</span>
+          <span class="easy-title">放大画面</span>
+          <span class="easy-sub" id="easy-sub-zoom">1.0x</span>
+        </button>
+        <button type="button" id="btn-easy-freeze" class="easy-btn">
+          <span class="easy-icon" aria-hidden="true">❄️</span>
+          <span class="easy-title">冻结画面</span>
+          <span class="easy-sub" id="easy-sub-freeze">实时</span>
+        </button>
+        <button type="button" id="btn-easy-hide" class="easy-btn">
+          <span class="easy-icon" aria-hidden="true">👁️</span>
+          <span class="easy-title">隐藏按钮</span>
+          <span class="easy-sub">纯净画面</span>
+        </button>
+      </section>
+
+      <section class="tool-mode-bar" aria-label="画面触控工具">
+        <div class="segmented" role="group" aria-label="操作模式">
+          <button type="button" class="seg-btn active" data-tool="pan">调整构图</button>
+          <button type="button" class="seg-btn" data-tool="laser">激光笔</button>
+          <button type="button" class="seg-btn" data-tool="draw">画笔</button>
+        </div>
+
+        <div id="draw-options" class="draw-options" hidden>
+          <div class="color-swatches" role="group" aria-label="画笔颜色">
+            <button type="button" class="swatch active" data-color="#ef4444" aria-label="红色" style="--swatch:#ef4444"></button>
+            <button type="button" class="swatch" data-color="#facc15" aria-label="黄色" style="--swatch:#facc15"></button>
+            <button type="button" class="swatch" data-color="#38bdf8" aria-label="天蓝色" style="--swatch:#38bdf8"></button>
+            <button type="button" class="swatch" data-color="#22c55e" aria-label="绿色" style="--swatch:#22c55e"></button>
+          </div>
+          <button type="button" id="btn-undo-draw" class="mini-action">撤销</button>
+          <button type="button" id="btn-clear-draw" class="mini-action">清除</button>
+        </div>
+      </section>
+
+      <section class="zoom-bar" aria-label="缩放控制">
+        <span class="zoom-label">缩放 <strong id="zoom-val">1.0x</strong></span>
+        <input id="zoom-slider" type="range" min="1" max="4" step="0.1" value="1" aria-label="缩放级别">
+        <div class="zoom-presets">
+          <button type="button" class="chip" data-zoom="1">1x</button>
+          <button type="button" class="chip" data-zoom="1.5">1.5x</button>
+          <button type="button" class="chip" data-zoom="2">2x</button>
+          <button type="button" class="chip" data-zoom="3">3x</button>
+        </div>
+      </section>
+
+      <section class="quick-grid" aria-label="课堂快捷操作">
+        <button type="button" id="btn-rotate" class="ctrl-btn">
+          <span class="ctrl-title">旋转 90°</span>
+          <span class="ctrl-sub" id="sub-rotate">0°</span>
+        </button>
+
+        <button type="button" id="btn-fit" class="ctrl-btn active">
+          <span class="ctrl-title" id="title-fit">铺满电视</span>
+          <span class="ctrl-sub" id="sub-fit">16:9 全宽</span>
+        </button>
+
+        <button type="button" id="btn-freeze" class="ctrl-btn">
+          <span class="ctrl-title">冻结</span>
+          <span class="ctrl-sub" id="sub-freeze">实时</span>
+        </button>
+
+        <button type="button" id="btn-blank" class="ctrl-btn">
+          <span class="ctrl-title">电视黑屏</span>
+          <span class="ctrl-sub" id="sub-blank">显示中</span>
+        </button>
+
+        <button type="button" id="btn-switch-cam" class="ctrl-btn">
+          <span class="ctrl-title">切换镜头</span>
+          <span class="ctrl-sub" id="sub-cam">后置</span>
+        </button>
+
+        <button type="button" id="btn-torch" class="ctrl-btn">
+          <span class="ctrl-title">手电筒</span>
+          <span class="ctrl-sub" id="sub-torch">关闭</span>
+        </button>
+
+        <button type="button" id="btn-mirror" class="ctrl-btn">
+          <span class="ctrl-title">镜像</span>
+          <span class="ctrl-sub" id="sub-mirror">正常</span>
+        </button>
+
+        <button type="button" id="btn-filter" class="ctrl-btn">
+          <span class="ctrl-title">黑板模式</span>
+          <span class="ctrl-sub" id="sub-filter">正常</span>
+        </button>
+      </section>
+    </aside>
+
+    <button type="button" id="btn-show-ui" class="floating-show-btn" hidden>
+      显示控制按钮
+    </button>
+  </div>
+
+  <!-- 弹窗：连接电视与二维码 -->
+  <dialog id="tv-dialog" closedby="any" aria-labelledby="tv-dialog-title">
+    <div class="dialog-body">
+      <div class="dialog-header">
+        <h1 id="tv-dialog-title">连接电视</h1>
+        <form method="dialog">
+          <button type="submit" class="btn btn-ghost">关闭</button>
+        </form>
+      </div>
+      <p class="dialog-note">在同一 Wi-Fi 下，用电视浏览器（或通过 HDMI 连接电视的电脑）打开以下地址：</p>
+      <div class="url-box">
+        <code id="tv-url-text">加载中…</code>
+        <button type="button" id="btn-copy-tv-url" class="btn">复制</button>
+      </div>
+      <div class="qr-box">
+        <img id="tv-qr-img" src="" alt="用于打开电视画面的二维码" width="200" height="200">
+      </div>
+      <div class="room-row">
+        <label for="room-input">房间号：</label>
+        <input id="room-input" type="text" maxlength="24" value="aula" autocomplete="off">
+        <button type="button" id="btn-change-room" class="btn btn-primary">切换</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- 弹窗：高级设置 -->
+  <dialog id="settings-dialog" closedby="any" aria-labelledby="settings-dialog-title">
+    <div class="dialog-body">
+      <div class="dialog-header">
+        <h1 id="settings-dialog-title">投屏设置</h1>
+        <form method="dialog">
+          <button type="submit" class="btn btn-ghost">关闭</button>
+        </form>
+      </div>
+
+      <div class="field-group">
+        <label for="camera-select">选择镜头 / 摄像头</label>
+        <select id="camera-select"></select>
+      </div>
+
+      <div class="field-group">
+        <label for="stream-mode-select">投屏传输模式</label>
+        <select id="stream-mode-select">
+          <option value="auto">自动（WebRTC 高清 + 智能电视兼容备用）</option>
+          <option value="webrtc">WebRTC 直连高清（低延迟）</option>
+          <option value="universal">通用模式（兼容任意旧款智能电视）</option>
+        </select>
+      </div>
+
+      <label class="toggle-row">
+        <input type="checkbox" id="chk-easy-mode">
+        <span>长辈简易模式（仅 4 个大按钮）</span>
+      </label>
+
+      <label class="toggle-row">
+        <input type="checkbox" id="chk-auto-start" checked>
+        <span>打开应用时自动开始投屏</span>
+      </label>
+
+      <div class="actions-row">
+        <button type="button" id="btn-fullscreen-phone" class="btn">手机端全屏</button>
+        <button type="button" id="btn-reset-frame" class="btn">重置画面构图</button>
+        <button type="button" id="btn-close-room-modal" class="btn btn-danger">关闭房间并释放相机</button>
+      </div>
+
+      <p class="dialog-note" id="cert-note-block">
+        提示：在 Android 或 iPhone 上可使用<strong>“添加到主屏幕”</strong>，把本应用像原生相机一样固定到桌面。
+        <a id="cert-download-link" href="/cert/camara-tv-ca.crt">下载本地证书（可选）</a>
+      </p>
+    </div>
+  </dialog>
+
+  <script type="module" src="/cam/cam.js"></script>
+</body>
+</html>

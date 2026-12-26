@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#000000">
+  <meta name="description" content="EasyClass 把手机变成 16:9 横向全屏的教学摄像头，投到电视上。手机端简单控制、支持断网离线使用，提供 Android、Android TV 与 iPhone 直接下载。">
+  <meta property="og:title" content="EasyClass · 用手机当电视摄像头上课">
+  <meta property="og:description" content="将作业本与黑板以 16:9 横向全屏投到电视，无黑边、无按钮遮挡。">
+  <meta property="og:image" content="/icons/icon-512.png">
+  <meta property="og:type" content="website">
+  <title>EasyClass · 手机画面 16:9 投屏到电视上课</title>
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/landing/landing.css">
+</head>
+<body>
+  <canvas id="bg-canvas" class="bg-canvas" aria-hidden="true"></canvas>
+  <div class="scroll-progress" aria-hidden="true"></div>
+  <a class="skip-link" href="#contenido">跳到主要内容</a>
+
+  <!-- Floating Island Navigation -->
+  <header class="nav-wrap">
+    <nav class="island-nav" aria-label="主导航">
+      <a class="nav-brand" href="/">
+        <img src="/icons/icon.svg" alt="" width="24" height="24">
+        <span>EasyClass</span>
+      </a>
+
+      <ul class="nav-links">
+        <li><a href="#beneficios">优势</a></li>
+        <li><a href="#como-funciona">使用步骤</a></li>
+        <li><a href="#descargar">下载</a></li>
+        <li><a href="#preguntas">常见问题</a></li>
+        <li><a href="/panel">Panel</a></li>
+      </ul>
+
+      <a class="nav-cta" href="#descargar">下载</a>
+
+      <button type="button" id="nav-toggle" class="nav-hamburger" aria-label="打开菜单" aria-expanded="false" aria-controls="mobile-menu">
+        <span class="ham-line line-top"></span>
+        <span class="ham-line line-mid"></span>
+        <span class="ham-line line-bot"></span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- Mobile Fullscreen Glass Menu -->
+  <div id="mobile-menu" class="mobile-menu" hidden>
+    <ul class="mobile-menu-list">
+      <li><a href="#beneficios" class="mobile-nav-link">优势</a></li>
+      <li><a href="#como-funciona" class="mobile-nav-link">使用步骤</a></li>
+      <li><a href="#descargar" class="mobile-nav-link">下载 APK</a></li>
+      <li><a href="#preguntas" class="mobile-nav-link">常见问题</a></li>
+      <li><a href="/panel" class="mobile-nav-link">课堂控制台与二维码</a></li>
+    </ul>
+  </div>
+
+  <main id="contenido">
+    <!-- Hero -->
+    <section class="hero-section">
+      <div class="hero-copy">
+        <p class="hero-badge hero-anim" style="--delay: 0ms;">专为教师与线下课堂设计</p>
+        <h1 class="hero-title hero-anim" style="--delay: 90ms;">
+          手机画面投到电视<br>16:9 横向全屏
+        </h1>
+        <p class="hero-sub hero-anim" style="--delay: 180ms;">
+          展示作业本、练习题或实验，铺满电视宽度且无黑边。所有按钮只在手机上，断网也能继续上课。
+        </p>
+
+        <div class="hero-actions hero-anim" style="--delay: 260ms;">
+          <a href="#descargar" class="btn-primary">
+            <svg width="20" height="20" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M128 32v128"/>
+              <path d="m72 112 56 56 56-56"/>
+              <path d="M40 208h176"/>
+            </svg>
+            免费下载应用
+          </a>
+          <a href="/panel" class="link-secondary">打开课堂控制台</a>
+        </div>
+
+        <p class="hero-proof hero-anim" style="--delay: 340ms;">
+          兼容 Android 手机、Android TV、Google TV 与 iPhone Safari。
+        </p>
+      </div>
+
+      <!-- Interactive Phone -> 16:9 TV Showcase -->
+      <figure class="hero-visual hero-anim" style="--delay: 220ms;">
+        <div class="showcase-bar">
+          <span class="showcase-label" id="showcase-caption">当前视图：电视横向全屏</span>
+          <div class="showcase-toggle" role="group" aria-label="对比优化前后画面">
+            <button type="button" id="btn-view-before" class="mode-pill">其他投屏</button>
+            <button type="button" id="btn-view-after" class="mode-pill active">使用 EasyClass</button>
+          </div>
+        </div>
+
+        <div id="showcase-grid" class="showcase-grid">
+          <div class="mock-tv">
+            <div class="mock-tv-screen" id="mock-tv-screen">
+              <div class="mock-black-bar left-bar" aria-hidden="true"></div>
+              <div class="mock-feed" id="mock-feed">
+                <div class="mock-paper">
+                  <span class="paper-title">今日课程：分数</span>
+                  <span class="paper-line w-85"></span>
+                  <span class="paper-line w-70"></span>
+                  <span class="paper-math">3/4 + 1/2 = 5/4</span>
+                </div>
+                <div class="mock-clutter" aria-hidden="true">
+                  <span>拍照</span>
+                  <span>闪光灯</span>
+                  <span>设置</span>
+                </div>
+              </div>
+              <div class="mock-black-bar right-bar" aria-hidden="true"></div>
+            </div>
+            <span class="device-caption">教室电视（纯净 16:9）</span>
+          </div>
+
+          <div class="mock-phone">
+            <div class="mock-phone-screen">
+              <div class="phone-status-pill">实时投到电视</div>
+              <div class="phone-mini-preview">
+                <span>电视 16:9 画面</span>
+              </div>
+              <div class="phone-easy-btns">
+                <span>摆正</span>
+                <span>放大</span>
+                <span>冻结</span>
+                <span>隐藏</span>
+              </div>
+            </div>
+            <span class="device-caption">手机（长辈简易模式）</span>
+          </div>
+        </div>
+      </figure>
+    </section>
+
+    <!-- Benefits -->
+    <section id="beneficios" class="section-block">
+      <div class="section-head reveal-on-scroll">
+        <p class="section-eyebrow">让授课更省心</p>
+        <h2>解决手机投屏的真实痛点</h2>
+      </div>
+
+      <div class="cards-grid">
+        <article class="feature-card reveal-on-scroll" style="--stagger: 0ms;">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="24" y="48" width="208" height="144" rx="16"/>
+              <path d="M96 224h64"/>
+              <path d="M128 192v32"/>
+            </svg>
+          </div>
+          <h3>16:9 全屏，没有黑边</h3>
+          <p>即使手机锁定屏幕旋转，也能铺满电视全宽。纸张方向不对时，点一下「摆正方向」即可纠正。</p>
+        </article>
+
+        <article class="feature-card reveal-on-scroll" style="--stagger: 90ms;">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="40" y="40" width="76" height="76" rx="12"/>
+              <rect x="140" y="40" width="76" height="76" rx="12"/>
+              <rect x="40" y="140" width="76" height="76" rx="12"/>
+              <rect x="140" y="140" width="76" height="76" rx="12"/>
+            </svg>
+          </div>
+          <h3>按钮只在你的手机上</h3>
+          <p>学生只能看到纯净画面。你手里是长辈简易模式的 4 个大按钮，或 1x–4x 缩放、激光笔、画笔等完整工具。</p>
+        </article>
+
+        <article class="feature-card reveal-on-scroll" style="--stagger: 180ms;">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M93 166a50 50 0 0 1 70 0"/>
+              <path d="M59 132a98 98 0 0 1 138 0"/>
+              <path d="M25 98a146 146 0 0 1 206 0"/>
+              <circle cx="128" cy="200" r="10" fill="currentColor"/>
+            </svg>
+          </div>
+          <h3>断网也能正常使用</h3>
+          <p>外网 Wi-Fi 中断时，手机应用会自动建立本地连接，Android TV 自动发现，无需手输 IP。</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Mandatory Tagline Word-by-Word Reveal -->
+    <section class="tagline-section" aria-label="EasyClass 的宗旨">
+      <p id="tagline-reveal" class="tagline-text">
+        让每节课都清晰呈现。不用接线、不用记密码、不用找人帮忙调试。
+      </p>
+    </section>
+
+    <!-- How it works -->
+    <section id="como-funciona" class="section-block">
+      <div class="section-head reveal-on-scroll">
+        <p class="section-eyebrow">只需设置一次</p>
+        <h2>三步即可开课</h2>
+      </div>
+
+      <ol class="steps-grid">
+        <li class="step-card reveal-on-scroll" style="--stagger: 0ms;">
+          <span class="step-num">1</span>
+          <h3>安装应用</h3>
+          <p>在 Android 手机和 Android TV 上安装 APK，或把网页链接添加到 iPhone 主屏幕。</p>
+        </li>
+        <li class="step-card reveal-on-scroll" style="--stagger: 90ms;">
+          <span class="step-num">2</span>
+          <h3>扫描二维码</h3>
+          <p>首次在手机上点「扫描二维码」，对准控制台或电视即可，设置会自动保存。</p>
+        </li>
+        <li class="step-card reveal-on-scroll" style="--stagger: 180ms;">
+          <span class="step-num">3</span>
+          <h3>打开就能上课</h3>
+          <p>以后每天只需打开手机和电视上的应用，相机直接进入横向全屏投屏。</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- Download Section -->
+    <section id="descargar" class="section-block">
+      <div class="section-head reveal-on-scroll">
+        <p class="section-eyebrow">免费直接下载</p>
+        <h2>选择你的设备开始使用</h2>
+      </div>
+
+      <div class="cards-grid">
+        <article class="download-card reveal-on-scroll" style="--stagger: 0ms;">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="64" y="24" width="128" height="208" rx="18"/>
+              <path d="M112 56h32"/>
+            </svg>
+          </div>
+          <h3>Android 手机（APK）</h3>
+          <p>包含长辈简易模式、内置扫码器和自动本地服务器，断网也能用。</p>
+          <a id="dl-phone-apk" href="/downloads/CamaraClase-Celular.apk" download class="btn-primary btn-full">
+            下载手机 APK <span id="dl-phone-size" class="size-tag"></span>
+          </a>
+        </article>
+
+        <article class="download-card reveal-on-scroll" style="--stagger: 90ms;">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="24" y="48" width="208" height="144" rx="16"/>
+              <path d="M88 224h80"/>
+            </svg>
+          </div>
+          <h3>Android TV y Google TV</h3>
+          <p>作为电视桌面应用安装，自动发现手机，无需连线。</p>
+          <a id="dl-tv-apk" href="/downloads/CamaraClase-AndroidTV.apk" download class="btn-primary btn-full">
+            下载电视 APK <span id="dl-tv-size" class="size-tag"></span>
+          </a>
+        </article>
+
+        <article class="download-card reveal-on-scroll" style="--stagger: 180ms;">
+          <div class="card-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="18" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="128" cy="128" r="96"/>
+              <polygon points="104 104 176 80 152 152 80 176 104 104"/>
+            </svg>
+          </div>
+          <h3>iPhone con Safari</h3>
+          <p>在 Safari 中打开网页相机，点击「分享 → 添加到主屏幕」即可固定图标。</p>
+          <a href="/cam?auto=1&amp;room=mama&amp;facil=1" class="btn-secondary btn-full">
+            立即打开网页相机
+          </a>
+        </article>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="preguntas" class="section-block">
+      <div class="section-head reveal-on-scroll">
+        <p class="section-eyebrow">常见问题</p>
+        <h2>上课前先弄清楚</h2>
+      </div>
+
+      <div class="faq-list reveal-on-scroll">
+        <details name="faq">
+          <summary>为什么以前投到电视上是竖屏或有黑边？</summary>
+          <p>普通屏幕镜像会把手机的竖屏比例原样复制到电视。EasyClass 只传输摄像头信号，并自动适配电视的 16:9 横向画幅。</p>
+        </details>
+
+        <details name="faq">
+          <summary>我放大或冻结画面时，学生会看到按钮吗？</summary>
+          <p>不会。所有按钮、设置菜单、激光笔与画笔都只显示在手机屏幕上。</p>
+        </details>
+
+        <details name="faq">
+          <summary>教室断网了怎么办？</summary>
+          <p>手机 APK 会自动启动内置服务器，Android TV 会在局域网或通过手机热点自动找到它。</p>
+        </details>
+
+        <details name="faq">
+          <summary>没有 iPhone 的 APK，苹果手机能用吗？</summary>
+          <p>可以。在 Safari 打开 HTTPS 链接并「添加到主屏幕」，就会变成不过期的全屏应用。</p>
+        </details>
+
+        <details name="faq">
+          <summary>下课后怎么关闭相机？</summary>
+          <p>点击右上角红色的「退出」按钮，或切换到其他应用，相机立即关闭并释放镜头。</p>
+        </details>
+
+        <details name="faq">
+          <summary>我的智能电视不是 Android TV 怎么办？</summary>
+          <p>可用电视自带浏览器打开电视地址，或用 HDMI 连接电脑并打开控制台里的电视视图。</p>
+        </details>
+      </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="final-cta-section reveal-on-scroll">
+      <h2>几秒钟把课堂搬上电视</h2>
+      <p>免费、免注册，任何人第一次打开就能用。</p>
+      <div class="final-cta-actions">
+        <a href="#descargar" class="btn-primary">下载 EasyClass</a>
+        <a href="/panel" class="btn-secondary">打开课堂控制台</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <strong>EasyClass</strong>
+        <span>手机到电视的教学投屏</span>
+      </div>
+
+      <nav class="footer-links" aria-label="页脚链接">
+        <a href="/panel">控制台与房间</a>
+        <a href="/tv">电视画面</a>
+        <a href="/cam?auto=1&amp;facil=1">网页相机</a>
+        <button type="button" id="btn-bg-motion" class="footer-link-btn">暂停背景动画</button>
+        <button type="button" id="btn-legal" class="footer-link-btn">隐私与使用说明</button>
+      </nav>
+    </div>
+  </footer>
+
+  <dialog id="legal-dialog" closedby="any" aria-labelledby="legal-title">
+    <div class="legal-dialog-body">
+      <div class="legal-dialog-head">
+        <h2 id="legal-title">隐私与使用说明</h2>
+        <form method="dialog">
+          <button type="submit" class="btn-secondary btn-compact">关闭</button>
+        </form>
+      </div>
+      <p>EasyClass 不录制、不存储、不向外部存储服务器发送你的视频。画面仅在手机与电视之间实时传输，用于教学用途。</p>
+      <p>开源项目，采用 MIT 许可。原作者：Eduin Contreras（EddySempai）；简体中文汉化：hdljason。</p>
+    </div>
+  </dialog>
+
+  <script type="module" src="/landing/landing.js"></script>
+</body>
+</html>

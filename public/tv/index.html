@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#000000">
+  <title>电视画面 — 课堂投屏</title>
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/shared/styles.css">
+  <link rel="stylesheet" href="/tv/tv.css">
+</head>
+<body>
+  <main id="tv-stage" class="tv-viewport">
+    <video id="tv-video" autoplay muted playsinline></video>
+    <canvas id="tv-universal-canvas" hidden></canvas>
+    <canvas id="tv-freeze-canvas" hidden></canvas>
+    <canvas id="tv-annotation-canvas"></canvas>
+    <div id="tv-blank-screen" class="tv-blank-screen" hidden></div>
+
+    <section id="waiting-screen" class="waiting-screen" aria-label="等待手机连接">
+      <div class="waiting-card">
+        <div class="waiting-info">
+          <span class="waiting-pill">房间：<strong id="tv-room-label">aula</strong></span>
+          <h1>准备就绪，等待投屏</h1>
+          <p class="waiting-sub">
+            用手机扫描此二维码打开相机，提示将立即消失，画面铺满整个电视屏幕。
+          </p>
+          <ol class="waiting-steps">
+            <li>将手机连接到<strong>同一个 Wi-Fi 网络</strong>。</li>
+            <li>用手机扫描二维码（或打开 <code id="cam-url-code">...</code>）。</li>
+            <li>首次若出现本地证书提示，请点继续并允许使用相机。</li>
+          </ol>
+          <div class="waiting-actions">
+            <button type="button" id="btn-tv-fullscreen" class="btn btn-primary">电视全屏显示（F）</button>
+            <button type="button" id="btn-tv-reconnect" class="btn" hidden>重新连接房间</button>
+            <a href="/panel" class="btn">打开课堂控制台</a>
+          </div>
+          <p class="waiting-status" id="tv-conn-status">等待手机连接…</p>
+        </div>
+
+        <div class="waiting-qr-box">
+          <img id="waiting-qr-img" src="" alt="用于在手机打开相机的二维码" width="260" height="260">
+          <span>用 Android 或 iPhone 扫码</span>
+        </div>
+      </div>
+    </section>
+
+    <button type="button" id="btn-corner-fs" class="corner-fs-btn" hidden>
+      全屏显示
+    </button>
+  </main>
+
+  <script type="module" src="/tv/tv.js"></script>
+</body>
+</html>
